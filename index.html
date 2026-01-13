@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Final Project – Task 5</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f9f9;
+    margin: 0;
+}
+
+header {
+    background: #0b6e4f;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+.container {
+    width: 90%;
+    margin: auto;
+    padding: 20px;
+}
+
+section {
+    background: white;
+    padding: 20px;
+    margin-bottom: 25px;
+    border-radius: 8px;
+    box-shadow: 0 0 8px rgba(0,0,0,0.1);
+}
+
+h2 {
+    color: #0b6e4f;
+}
+
+input, select, button {
+    padding: 8px;
+    margin: 5px 0;
+}
+
+button {
+    background: #0b6e4f;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #094d38;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    background: #e6f4f1;
+    padding: 8px;
+    margin: 5px 0;
+    display: flex;
+    justify-content: space-between;
+}
+
+.product {
+    border: 1px solid #ccc;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 5px;
+}
+
+@media (max-width: 600px) {
+    .container {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Final Web Application</h1>
+    <p>Task 5 – HTML • CSS • JavaScript</p>
+</header>
+
+<div class="container">
+
+<section>
+    <h2>👤 About Me</h2>
+    <p>Hello! I am Pramindar Singh</p>
+
+    <h2>💼 Projects</h2>
+    <ul>
+        <li>Portfolio Website</li>
+        <li>To-Do App</li>
+        <li>Product Listing</li>
+    </ul>
+
+    <h2>📞 Contact</h2>
+    <p>Email: pramindarsingh15805@gmail.com</p>
+</section>
+
+<section>
+    <h2>📝 To-Do List</h2>
+
+    <input type="text" id="taskInput" placeholder="Enter task">
+    <button onclick="addTask()">Add</button>
+
+    <ul id="taskList"></ul>
+</section>
+
+<section>
+    <h2>🛒 Product Listing</h2>
+
+    <label>Filter:</label>
+    <select onchange="filterProducts(this.value)">
+        <option value="all">All</option>
+        <option value="low">Below ₹500</option>
+        <option value="high">Above ₹500</option>
+    </select>
+
+    <label>Sort:</label>
+    <select onchange="sortProducts(this.value)">
+        <option value="none">None</option>
+        <option value="price">By Price</option>
+    </select>
+
+    <div id="productList"></div>
+</section>
+
+</div>
+
+<script defer>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+renderTasks();
+
+function addTask() {
+    const input = document.getElementById("taskInput");
+    const value = input.value.trim();
+    if (value) {
+        tasks.push(value);
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        input.value = "";
+        renderTasks();
+    }
+}
+
+function renderTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+    tasks.forEach((task, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `${task} <button onclick="deleteTask(${i})">❌</button>`;
+        list.appendChild(li);
+    });
+}
+
+function deleteTask(i) {
+    tasks.splice(i, 1);
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+    renderTasks();
+}
+
+const products = [
+    { name: "Mobile", price: 12000 },
+    { name: "Headphones", price: 400 },
+    { name: "Keyboard", price: 700 },
+    { name: "Mouse", price: 300 }
+];
+
+let currentFilter = "all";
+let currentSort = "none";
+
+function updateProducts() {
+    let list = [...products];
+
+    if (currentFilter === "low") list = list.filter(p => p.price < 500);
+    if (currentFilter === "high") list = list.filter(p => p.price >= 500);
+    if (currentSort === "price") list.sort((a, b) => a.price - b.price);
+
+    displayProducts(list);
+}
+
+function displayProducts(list) {
+    const container = document.getElementById("productList");
+    container.innerHTML = "";
+    list.forEach(p => {
+        container.innerHTML += `
+        <div class="product">
+            <strong>${p.name}</strong><br>
+            Price: ₹${p.price}
+        </div>`;
+    });
+}
+
+function filterProducts(val) {
+    currentFilter = val;
+    updateProducts();
+}
+
+function sortProducts(val) {
+    currentSort = val;
+    updateProducts();
+}
+
+updateProducts();
+</script>
+
+</body>
+</html>
